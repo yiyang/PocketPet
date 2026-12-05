@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通知栏小图标：纯白熊猫剪影（Android 会着单色） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M5.5,3.5a2.8,2.8 0 1,0 0,5.6a2.8,2.8 0 1,0 0,-5.6zM18.5,3.5a2.8,2.8 0 1,0 0,5.6a2.8,2.8 0 1,0 0,-5.6z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,6c-4.4,0 -8,3 -8,7.2C4,17.4 7.6,21 12,21s8,-3.6 8,-7.8C20,9 16.4,6 12,6z" />
+</vector>

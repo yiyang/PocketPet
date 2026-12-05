@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 宣纸 -->
+    <color name="paper">#F7F4EC</color>
+    <color name="paper_deep">#EFEADB</color>
+    <color name="paper_card">#FFFFFF</color>
+    <color name="paper_line">#DCD5C4</color>
+    <color name="paper_bubble_border">#E7E1D2</color>
+
+    <!-- 墨 -->
+    <color name="ink">#2B2B28</color>
+    <color name="ink_soft">#6B6A61</color>
+    <color name="ink_faint">#9E9C90</color>
+
+    <!-- 竹 -->
+    <color name="bamboo">#4A6B5D</color>
+    <color name="bamboo_deep">#2F4A3E</color>
+    <color name="bamboo_pale">#DCE6DF</color>
+
+    <!-- 朱砂 -->
+    <color name="cinnabar">#B4543A</color>
+
+    <!-- 兼容旧引用 -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

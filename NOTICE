@@ -1,0 +1,18 @@
+PocketPet — 离线电子宠物
+================================
+
+本项目包含以下第三方组件，各自的许可证随附：
+
+1. llama.cpp (third_party/llama.cpp)
+   MIT License — Copyright (c) 2023-2026 The ggml authors
+   https://github.com/ggml-org/llama.cpp
+
+2. Arm AI Chat Android binding (lib/ 模块，源自 llama.cpp examples/llama.android)
+   由 Arm CT-ML / CE-ML / STE 团队贡献，随 llama.cpp 以 MIT 许可提供。
+
+3. Qwen2.5 模型权重
+   由本项目在运行时从 HuggingFace 下载，不随 APK 分发。
+   模型权重遵循其各自的许可证（Qwen2.5 为 Apache 2.0），
+   请在 https://huggingface.co/Qwen 查阅最新许可条款。
+
+本项目自身的许可证见 LICENSE 文件（MIT）。

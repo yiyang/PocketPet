@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 自适应图标前景：熊猫脸，缩放到安全区中心 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <group android:scaleX="0.66" android:scaleY="0.66" android:pivotX="50" android:pivotY="50">
+        <!-- 耳朵 -->
+        <path
+            android:fillColor="#26332C"
+            android:pathData="M13,21a11,11 0 1,0 22,0a11,11 0 1,0 -22,0z" />
+        <path
+            android:fillColor="#26332C"
+            android:pathData="M65,21a11,11 0 1,0 22,0a11,11 0 1,0 -22,0z" />
+        <!-- 脸 -->
+        <path
+            android:fillColor="#FBFAF6"
+            android:pathData="M17,53a33,31 0 1,0 66,0a33,31 0 1,0 -66,0z" />
+        <!-- 眼罩 -->
+        <group android:rotation="-18" android:pivotX="36" android:pivotY="49">
+            <path
+                android:fillColor="#26332C"
+                android:pathData="M27,49a9,11 0 1,0 18,0a9,11 0 1,0 -18,0z" />
+        </group>
+        <group android:rotation="18" android:pivotX="64" android:pivotY="49">
+            <path
+                android:fillColor="#26332C"
+                android:pathData="M55,49a9,11 0 1,0 18,0a9,11 0 1,0 -18,0z" />
+        </group>
+        <!-- 眼睛 -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M32.5,49a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M60.5,49a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0z" />
+        <!-- 鼻子 -->
+        <path
+            android:fillColor="#26332C"
+            android:pathData="M46,63a4,3 0 1,0 8,0a4,3 0 1,0 -8,0z" />
+    </group>
+</vector>

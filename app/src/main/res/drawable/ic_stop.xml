@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 停止方块：白色圆角方形，置于竹青圆底之上 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M8,8 L16,8 A1,1 0 0 1 17,9 L17,15 A1,1 0 0 1 16,16 L8,16 A1,1 0 0 1 7,15 L7,9 A1,1 0 0 1 8,8 Z" />
+</vector>

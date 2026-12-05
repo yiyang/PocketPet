@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 小墨：高冷黑猫，眯眼 + 竹青瞳 + 朱砂鼻 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <!-- 耳朵 -->
+    <path
+        android:fillColor="#2B2B28"
+        android:pathData="M20,42L18,16l22,14z" />
+    <path
+        android:fillColor="#2B2B28"
+        android:pathData="M80,42L82,16l-22,14z" />
+    <path
+        android:fillColor="#4A6B5D"
+        android:pathData="M23,37L22,23l11,7z" />
+    <path
+        android:fillColor="#4A6B5D"
+        android:pathData="M77,37L78,23l-11,7z" />
+
+    <!-- 脸 -->
+    <path
+        android:fillColor="#2B2B28"
+        android:pathData="M14,52a36,32 0 1,0 72,0a36,32 0 1,0 -72,0z" />
+
+    <!-- 眯眼（高冷） -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#DCE6DF"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:pathData="M29,49q7,-5 14,0" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#DCE6DF"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:pathData="M57,49q7,-5 14,0" />
+
+    <!-- 朱砂鼻 + 嘴 -->
+    <path
+        android:fillColor="@color/cinnabar"
+        android:pathData="M50,58l-3.2,3h6.4z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#DCE6DF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M50,61v2m0,0q-3,3 -5,0.5m5,-0.5q3,3 5,0.5" />
+
+    <!-- 胡须 -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#9E9C90"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round"
+        android:pathData="M20,57l12,2M20,63l12,-1M80,57l-12,2M80,63l-12,-1" />
+</vector>
