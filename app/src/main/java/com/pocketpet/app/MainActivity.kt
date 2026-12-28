@@ -36,7 +36,9 @@ import com.pocketpet.app.receiver.PetAlarmReceiver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -164,6 +166,23 @@ class MainActivity : AppCompatActivity() {
 
         lifecycleScope.launch(Dispatchers.Default) {
             engine = AiChat.getInferenceEngine(applicationContext)
+            // 引擎是进程级单例：Activity 重建（旋转屏幕等）后模型可能仍常驻内存（ModelReady），
+            // 但 Activity 自己的 modelReady 字段重建即归零。以引擎真实状态回填，避免误判离线、
+            // 让切宠物/重建误走一遍下载校验+加载流程。
+            val engineState = engine.state.first {
+                it is InferenceEngine.State.ModelReady ||
+                    it is InferenceEngine.State.Initialized ||
+                    it is InferenceEngine.State.Error
+            }
+            val ready = engineState is InferenceEngine.State.ModelReady
+            if (ready) {
+                // 重建后重设当前人格（native 层会 reset 上下文再注入），保证仍是这只宠物
+                engine.setSystemPrompt(currentSystemPrompt())
+            }
+            withContext(Dispatchers.Main) {
+                modelReady = ready
+                refreshModelBadge()
+            }
         }
 
         scheduleGentleWakeup()
@@ -262,29 +281,34 @@ class MainActivity : AppCompatActivity() {
 
     /** 切换宠物：封存旧记忆与聊天记录，换上新人格与它自己的记录 */
     private fun switchPet(petId: String) {
-        generationJob?.cancel()
-        saveChat()                              // 先封存上一只的聊天记录
-        personaStore.save(persona)              // 先封存上一只的记忆
-        personaStore.selectPet(petId)
-        persona = personaStore.load(petId)      // 载入新宠物的独立存档
+        lifecycleScope.launch(Dispatchers.IO) {
+            // 先等生成真正收尾再切换 persona：生成结束回调里会用「当前」persona/messages
+            // 落盘，若先换了宠物，旧对话会被写进新宠物存档。
+            generationJob?.cancelAndJoin()
 
-        messages.clear()
-        lastReply.clear()
-        refreshStatus()
+            withContext(Dispatchers.Main) {
+                saveChat()                          // 先封存上一只的聊天记录
+                personaStore.save(persona)          // 先封存上一只的记忆
+                personaStore.selectPet(petId)
+                persona = personaStore.load(petId)  // 载入新宠物的独立存档
 
-        // 恢复新宠物自己的聊天记录；从没聊过才播开场白
-        val saved = chatStore.load(petId)
-        if (saved.isNotEmpty()) {
-            messages.addAll(saved)
-            adapter.notifyDataSetChanged()
-            messagesRv.scrollToPosition(messages.size - 1)
-        } else {
-            addPetMessage(persona.profile.greeting)
-        }
+                messages.clear()
+                lastReply.clear()
+                refreshStatus()
 
-        // 模型已加载时，重新注入新人格——这是切换生效的关键
-        if (modelReady && ::engine.isInitialized) {
-            lifecycleScope.launch(Dispatchers.IO) {
+                // 恢复新宠物自己的聊天记录；从没聊过才播开场白
+                val saved = chatStore.load(petId)
+                if (saved.isNotEmpty()) {
+                    messages.addAll(saved)
+                    adapter.notifyDataSetChanged()
+                    messagesRv.scrollToPosition(messages.size - 1)
+                } else {
+                    addPetMessage(persona.profile.greeting)
+                }
+            }
+
+            // 模型已加载时，重新注入新人格——这是切换生效的关键
+            if (modelReady && ::engine.isInitialized) {
                 engine.setSystemPrompt(currentSystemPrompt())
             }
         }
@@ -295,13 +319,17 @@ class MainActivity : AppCompatActivity() {
      * 一个 APK 支持多个模型，靠的就是这里——而不是打多个包。
      */
     private fun switchModel(modelId: String) {
-        generationJob?.cancel()
         isBusy = true
         modelReady = false
         fab.isEnabled = false
         userInput.isEnabled = false
 
         lifecycleScope.launch(Dispatchers.IO) {
+            // 先等生成 Flow 真正收尾（它的 CancellationException 分支会把引擎状态恢复成
+            // ModelReady），再卸载旧模型。用非阻塞的 cancel() 会撞上 Generating 状态，
+            // 导致 cleanUp() 抛异常被吞、旧模型没释放、新模型加载失败。
+            generationJob?.cancelAndJoin()
+
             // 引擎已加载旧模型时先卸载，回到 Initialized 才能加载新模型
             if (::engine.isInitialized) {
                 try {
@@ -445,7 +473,9 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         saveChat()
         generationJob?.cancel()
-        if (::engine.isInitialized) engine.destroy()
+        // 引擎是进程级单例，不随 Activity 销毁：否则旋转屏幕/重建后单例的
+        // llamaScope 已被 cancel，重新拿到的还是这个废实例，模型再也加载不了。
+        // 原生资源随进程存活，由系统在进程结束时回收。
         super.onDestroy()
     }
 

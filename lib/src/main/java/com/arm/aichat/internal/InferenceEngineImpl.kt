@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.arm.aichat.InferenceEngine
 import com.arm.aichat.UnsupportedArchitectureException
+import com.arm.aichat.isModelLoaded
 import com.arm.aichat.internal.InferenceEngineImpl.Companion.getInstance
 import dalvik.annotation.optimization.FastNative
 import kotlinx.coroutines.CancellationException
@@ -287,7 +288,10 @@ internal class InferenceEngineImpl private constructor(
         _cancelGeneration = true
         runBlocking(llamaDispatcher) {
             when (val state = _state.value) {
-                is InferenceEngine.State.ModelReady -> {
+                // 模型已加载的任何状态（含 Generating / ProcessingUserPrompt 等生成态）
+                // 都允许卸载：native 层的 unload() 会先清 KV cache 再 free 资源，
+                // 配合开头设置的 _cancelGeneration 不会与生成循环冲突。
+                else -> if (state.isModelLoaded) {
                     Log.i(TAG, "Unloading model and free resources...")
                     _readyForSystemPrompt = false
                     _state.value = InferenceEngine.State.UnloadingModel
@@ -296,17 +300,13 @@ internal class InferenceEngineImpl private constructor(
 
                     _state.value = InferenceEngine.State.Initialized
                     Log.i(TAG, "Model unloaded!")
-                    Unit
-                }
-
-                is InferenceEngine.State.Error -> {
+                } else if (state is InferenceEngine.State.Error) {
                     Log.i(TAG, "Resetting error states...")
                     _state.value = InferenceEngine.State.Initialized
                     Log.i(TAG, "States reset!")
-                    Unit
+                } else {
+                    throw IllegalStateException("Cannot unload model in ${state.javaClass.simpleName}")
                 }
-
-                else -> throw IllegalStateException("Cannot unload model in ${state.javaClass.simpleName}")
             }
         }
     }

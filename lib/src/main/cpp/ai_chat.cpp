@@ -33,11 +33,11 @@ constexpr int   OVERFLOW_HEADROOM       = 4;
 constexpr int   BATCH_SIZE              = 512;
 constexpr float DEFAULT_SAMPLER_TEMP    = 0.3f;
 
-static llama_model                      * g_model;
-static llama_context                    * g_context;
+static llama_model                      * g_model = nullptr;
+static llama_context                    * g_context = nullptr;
 static common_batch                       g_batch;
 static common_chat_templates_ptr          g_chat_templates;
-static common_sampler                   * g_sampler;
+static common_sampler                   * g_sampler = nullptr;
 
 extern "C"
 JNIEXPORT void JNICALL
@@ -562,12 +562,15 @@ Java_com_arm_aichat_internal_InferenceEngineImpl_unload(JNIEnv * /*unused*/, job
     reset_long_term_states();
     reset_short_term_states();
 
-    // Free up resources
+    // Free up resources and clear dangling pointers so a later load() starts clean
     common_sampler_free(g_sampler);
+    g_sampler = nullptr;
     g_chat_templates.reset();
     g_batch = common_batch();
     llama_free(g_context);
+    g_context = nullptr;
     llama_model_free(g_model);
+    g_model = nullptr;
 }
 
 extern "C"
